@@ -2,7 +2,8 @@
 
 // Los clientes, para la veterinaria (Entrega 5): la lista con buscador (Panel → Mis pacientes →
 // Clientes) y la ficha de cada uno, a la que se llega también desde el nombre del dueño en Mascotas y
-// en la Agenda. Solo lectura: cada uno cambia sus datos desde "Mis datos".
+// en la Agenda. Cada uno cambia sus datos desde "Mis datos". La veterinaria solo da de alta un cliente en una
+// urgencia, sin activar (crear(); DECISIONES.md, sección 2).
 // Contrato: docs/api/contrato.md, sección "Clientes".
 class ClientesControlador
 {
@@ -30,6 +31,44 @@ class ClientesControlador
             'por_pagina' => self::POR_PAGINA,
             'hay_mas' => $hayMas,
         ], 200);
+    }
+
+    // POST /api/clientes   { "nombre", "email", "telefono" }   (veterinaria, con CSRF)
+    // El dueño de una mascota que llega por una urgencia y no tiene cuenta: queda sin activar (no puede
+    // iniciar sesión) hasta que se registra con el mismo mail y el mismo teléfono. Si el mail ya tiene
+    // cuenta, 409 con su id: la urgencia usa esa cuenta, nunca se crea otra.
+    public static function crear(): void
+    {
+        $sesion = Auth::requerirRol(['VETERINARIO']);
+        Auth::verificarCsrf($sesion);
+
+        [$limpios, $errores] = ValidadorRegistro::clienteSinActivar(Request::json());
+        if ($errores !== []) {
+            Response::json(['error' => 'Datos inválidos', 'campos' => $errores], 400);
+            return;
+        }
+
+        $usuarios = new UsuarioRepositorio(Database::conectar());
+        $existente = $usuarios->buscarPorEmail($limpios['email']);
+        if ($existente !== null) {
+            Response::json([
+                'error' => 'Ya hay una cuenta con ese mail: se usa esa',
+                'cliente' => $usuarios->cuenta($existente->getId()),
+            ], 409);
+            return;
+        }
+
+        try {
+            $id = $usuarios->insertarClienteSinActivar($limpios['nombre'], $limpios['email'], $limpios['telefono']);
+        } catch (PDOException $error) {
+            if ((string) $error->getCode() === '23000') {   // el mismo mail, en el mismo instante
+                Response::json(['error' => 'Ya hay una cuenta con ese mail: se usa esa', 'cliente' => null], 409);
+                return;
+            }
+            throw $error;
+        }
+
+        Response::json($usuarios->cuenta($id), 201);
     }
 
     // GET /api/clientes/{id}

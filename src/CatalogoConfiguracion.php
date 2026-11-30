@@ -21,6 +21,7 @@ class CatalogoConfiguracion
     ];
 
     // tipo HORA: "HH:MM" (minimo y maximo también son horas). tipo ENTERO: número entero, con su unidad.
+    // tipo DIAS: días de la semana, "1,2,3" (1 = lunes … 7 = domingo); se elige al menos uno.
     // tipo TEXTO: los datos de contacto. minimo y maximo son el largo; formato dice qué se valida
     // (TEXTO libre, TELEFONO argentino o de otro país con +, EMAIL o URL de una red social, con su dominio en 'dominios').
     // Con minimo 0 se puede dejar vacío: la página no lo muestra.
@@ -58,6 +59,73 @@ class CatalogoConfiguracion
             'grupo' => 'TURNOS', 'nombre' => 'Precio de la consulta',
             'ayuda' => 'El valor base de la consulta, en pesos. Cada turno lo guarda al sacarse (con el descuento de su franja, si está en promoción): un cambio vale para los turnos nuevos.',
             'tipo' => 'ENTERO', 'defecto' => 15000, 'minimo' => 0, 'maximo' => 1000000, 'unidad' => 'pesos',
+            'usa' => 'Pacientes',
+        ],
+        // Qué días de la semana se atiende (DECISIONES.md, sección 1). 1 = lunes … 7 = domingo, guardados como
+        // "1,2,3,4,5,6". Lo usa Pacientes: los otros días no se dan turnos (ni en la agenda ni el cliente).
+        'dias_atencion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Días que se atiende',
+            'ayuda' => 'Los días de la semana en que se dan turnos, con el horario de arriba. Los otros días no aparecen para pedir turno y la agenda no deja cargarlos; los turnos ya dados no cambian.',
+            'tipo' => 'DIAS', 'defecto' => '1,2,3,4,5,6', 'minimo' => 1, 'maximo' => 7, 'unidad' => null,
+            'usa' => 'Pacientes',
+        ],
+        // Cuánto ocupa en la agenda cada motivo del turno (DECISIONES.md, sección 1). Un turno con varios
+        // motivos dura la suma, y dos turnos no se superponen. Lo usa Pacientes: un cambio vale para los
+        // turnos nuevos.
+        'duracion_consulta' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: consulta general',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 20, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_chequeo_adopcion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: chequeo de adopción',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 20, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_control' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: control o seguimiento',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 20, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_vacunacion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: vacunación',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 15, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_desparasitacion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: desparasitación',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 15, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_castracion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: castración',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 60, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_cirugia' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: cirugía',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 90, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_urgencia' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: urgencia',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 30, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        // Hasta cuántas horas antes del turno lo puede cancelar el cliente desde su panel (DECISIONES.md,
+        // sección 1). Más tarde, avisa por WhatsApp y lo cancela la veterinaria.
+        'horas_cancelar_turno' => [
+            'grupo' => 'TURNOS', 'nombre' => 'El cliente cancela hasta',
+            'ayuda' => 'Con cuántas horas de anticipación como mínimo el cliente puede cancelar su turno desde su panel. Más tarde, tiene que avisar por WhatsApp.',
+            'tipo' => 'ENTERO', 'defecto' => 3, 'minimo' => 0, 'maximo' => 72, 'unidad' => 'horas antes',
             'usa' => 'Pacientes',
         ],
         'dias_aviso_vacuna' => [
@@ -413,6 +481,10 @@ class CatalogoConfiguracion
             return self::interpretarTexto($p, $valor);
         }
 
+        if ($p['tipo'] === 'DIAS') {
+            return self::interpretarDias($valor);
+        }
+
         if ($p['tipo'] === 'HORA') {
             if (($p['opcional'] ?? false) && $valor === '') {
                 return '';   // la segunda franja, sin cargar
@@ -431,6 +503,32 @@ class CatalogoConfiguracion
         }
 
         return $valor >= $p['minimo'] && $valor <= $p['maximo'] ? $valor : null;
+    }
+
+    // Días de la semana: "1,2,3" o [1, 2, 3] → "1,2,3" (sin repetir y en orden). null si no hay ninguno o
+    // alguno no es de 1 a 7.
+    private static function interpretarDias(mixed $valor): ?string
+    {
+        if (is_string($valor)) {
+            $valor = $valor === '' ? [] : explode(',', $valor);
+        }
+        if (!is_array($valor) || $valor === []) {
+            return null;
+        }
+
+        $dias = [];
+        foreach ($valor as $dia) {
+            if (is_string($dia) && preg_match('/^[1-7]$/', trim($dia))) {
+                $dia = (int) trim($dia);
+            }
+            if (!is_int($dia) || $dia < 1 || $dia > 7) {
+                return null;
+            }
+            $dias[$dia] = $dia;
+        }
+        ksort($dias);
+
+        return implode(',', $dias);
     }
 
     // Un dato de contacto: sin espacios de más y con el formato que pide. El email, en minúsculas.
@@ -484,6 +582,10 @@ class CatalogoConfiguracion
 
         if ($p['tipo'] === 'HORA') {
             return "Elegí una hora entre las {$p['minimo']} y las {$p['maximo']}";
+        }
+
+        if ($p['tipo'] === 'DIAS') {
+            return 'Elegí al menos un día de la semana';
         }
 
         return "Tiene que ser un número entero entre {$p['minimo']} y {$p['maximo']}";

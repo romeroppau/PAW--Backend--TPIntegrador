@@ -290,4 +290,57 @@ final class CatalogoConfiguracionTest extends TestCase
         [, $errores] = CatalogoConfiguracion::validar(['hora_cierre' => '17:00'], ['hora_cierre' => '13:00', 'hora_apertura_2' => '16:00', 'hora_cierre_2' => '19:00']);
         $this->assertSame(['hora_cierre'], array_keys($errores));
     }
+
+    // Devolución del 29/11 (DECISIONES.md, sección 1): la duración de cada motivo y hasta cuándo cancela el cliente.
+    public function testLasDuracionesDeLosMotivosYLaCancelacionTienenSusValoresPorDefecto(): void
+    {
+        $valores = array_column(CatalogoConfiguracion::listar([]), 'valor', 'clave');
+
+        $this->assertSame(20, $valores['duracion_consulta']);
+        $this->assertSame(20, $valores['duracion_chequeo_adopcion']);
+        $this->assertSame(20, $valores['duracion_control']);
+        $this->assertSame(15, $valores['duracion_vacunacion']);
+        $this->assertSame(15, $valores['duracion_desparasitacion']);
+        $this->assertSame(60, $valores['duracion_castracion']);
+        $this->assertSame(90, $valores['duracion_cirugia']);
+        $this->assertSame(30, $valores['duracion_urgencia']);
+        $this->assertSame(3, $valores['horas_cancelar_turno']);
+
+        $grupos = array_column(CatalogoConfiguracion::listar([]), 'grupo', 'clave');
+        $this->assertSame('TURNOS', $grupos['duracion_castracion']);
+        $this->assertSame('TURNOS', $grupos['horas_cancelar_turno']);
+    }
+
+    public function testUnaDuracionVaDe5A240MinutosYLaCancelacionDe0A72Horas(): void
+    {
+        [$limpios, $errores] = CatalogoConfiguracion::validar(['duracion_castracion' => 45, 'horas_cancelar_turno' => 0], []);
+        $this->assertSame([], $errores);
+        $this->assertSame(['duracion_castracion' => '45', 'horas_cancelar_turno' => '0'], $limpios);
+
+        [, $errores] = CatalogoConfiguracion::validar(['duracion_vacunacion' => 4, 'duracion_cirugia' => 241, 'horas_cancelar_turno' => 73], []);
+        $this->assertSame(['duracion_vacunacion', 'duracion_cirugia', 'horas_cancelar_turno'], array_keys($errores));
+    }
+
+    // Los días que se atiende: por defecto de lunes a sábado; se guarda "1,2,3" (1 = lunes … 7 = domingo).
+    public function testLosDiasDeAtencion(): void
+    {
+        $valores = array_column(CatalogoConfiguracion::listar([]), 'valor', 'clave');
+        $this->assertSame('1,2,3,4,5,6', $valores['dias_atencion']);
+
+        [$limpios, $errores] = CatalogoConfiguracion::validar(['dias_atencion' => [5, 1, 3, 3]], []);
+        $this->assertSame([], $errores);
+        $this->assertSame(['dias_atencion' => '1,3,5'], $limpios);
+
+        [$limpios] = CatalogoConfiguracion::validar(['dias_atencion' => '1,2,3,4,5,6,7'], []);
+        $this->assertSame('1,2,3,4,5,6,7', $limpios['dias_atencion']);
+
+        foreach ([[], '', [0], [8], ['lunes'], 3] as $malo) {
+            [, $errores] = CatalogoConfiguracion::validar(['dias_atencion' => $malo], []);
+            $this->assertSame(['dias_atencion' => 'Elegí al menos un día de la semana'], $errores, json_encode($malo));
+        }
+
+        // Lo guardado se lee igual.
+        $lista = CatalogoConfiguracion::listar(['dias_atencion' => ['valor' => '1,2,3,4,5', 'actualizado_en' => '2026-11-30 10:00:00', 'actualizado_por' => 'Vet']]);
+        $this->assertSame('1,2,3,4,5', array_column($lista, 'valor', 'clave')['dias_atencion']);
+    }
 }
