@@ -49,7 +49,7 @@ Los demás módulos tienen su propio contrato en su repositorio (ver [Repositori
 | --- | --- | --- |
 | Registro e inicio de sesión | `POST /api/auth/registro/codigo`, `/registro/cliente`, `/registro/rescatista`, `/login`, `/logout`, `GET /api/auth/yo` | Público / cualquier sesión |
 | Mis datos | `GET` y `PUT /api/cuenta`, `PUT /api/cuenta/contrasena`, `POST /api/cuenta/telefono/codigo`, `POST /api/cuenta/telefono` | Cada usuario, la suya |
-| Clientes | `GET /api/clientes`, `GET /api/clientes/{id}` | Veterinario |
+| Clientes | `GET /api/clientes`, `GET /api/clientes/{id}`, `POST /api/clientes` (el dueño sin cuenta de una urgencia, sin activar; 29/11) | Veterinario |
 | Rescatistas | `GET /api/rescatistas`, `GET /api/rescatistas/{id}`, `POST .../aprobar`, `POST .../rechazar` | Veterinario |
 | Reseñas | `GET /api/resenas` (público), `POST`, `DELETE /api/resenas/{id}`, `PUT /api/resenas/{id}/respuesta` | Clientes y rescatistas escriben; el veterinario responde |
 | Notificaciones | `GET /api/notificaciones`, `/historial`, `POST /leidas`, `POST /{id}/leida` | Cada usuario, las suyas |

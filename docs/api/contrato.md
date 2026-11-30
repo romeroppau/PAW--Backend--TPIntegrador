@@ -27,6 +27,7 @@ Las reglas generales que valen para todos los modulos (formato JSON,formato de e
 | `PUT /api/cuenta/contrasena` | Con sesión | Cambiar la contraseña, con la actual |
 | `GET /api/clientes` | Veterinario | Lista de clientes, con buscador, de a 20 (Entrega 5) |
 | `GET /api/clientes/{id}` | Veterinario | Ficha de un cliente (o de un rescatista, dueño de mascotas) |
+| `POST /api/clientes` | Veterinario | Cargar al dueño sin cuenta de una urgencia: queda sin activar (29/11) |
 
 El veterinario no tiene endpoint de registro: se crea con el script `scripts/crear_veterinario.php`.
 
@@ -141,6 +142,15 @@ Crea una cuenta con rol `CLIENTE` y deja la sesión iniciada.
   ```json
   { "error": "Ya existe una cuenta con ese email" }
   ```
+
+**Activar una cuenta sin activar (29/11; DECISIONES.md del Gateway, sección 2).** Si el email es el de un
+cliente que cargó la veterinaria en una urgencia (`POST /api/clientes`), el mismo pedido la **activa** en vez
+de crear otra:
+- El `telefono` tiene que ser **el mismo** que cargó la veterinaria. Si no, `409 { "error": "Ese mail ya está
+  registrado en la veterinaria: consultá con ellos" }`, sin ningún otro dato de la cuenta.
+- El `codigo` se revisa igual que en el registro de siempre (los mismos `400` en `campos.codigo`).
+- Con el código correcto, la cuenta queda con el `nombre` y la contraseña que eligió, con sus mascotas,
+  historial y facturas. Responde `201` con la sesión iniciada, como un registro, y además `"activada": true`.
 
 ---
 
@@ -436,6 +446,25 @@ Los usuarios con rol `CLIENTE`, por nombre, **de a 20**.
 { "datos": [ { "id": 102, "nombre": "Ana Pérez", "email": "ana@ejemplo.com", "telefono": "2323555555", "rol": "CLIENTE", "organizacion": null } ],
   "pagina": 1, "por_pagina": 20, "hay_mas": false }
 ```
+
+### POST /api/clientes
+
+**(29/11)** La veterinaria carga al dueño de una urgencia que no tiene cuenta: solo `nombre`, `email` y
+`telefono` (con las mismas reglas del registro), sin contraseña.
+
+```json
+{ "nombre": "Juan Pérez", "email": "juan@ejemplo.com", "telefono": "2323 555555" }
+```
+
+- `201`: la cuenta (forma de una cuenta), con `"sin_activar": true`. Se guarda con la contraseña vacía, que
+  ninguna contraseña iguala: **no puede iniciar sesión** hasta que el cliente la activa registrándose con ese
+  mismo mail y ese mismo teléfono (ver `POST /api/auth/registro/cliente`). No hace falta migración.
+- `400 { "error": "Datos inválidos", "campos": {...} }`: algún campo falta o es inválido.
+- `409 { "error": "Ya hay una cuenta con ese mail: se usa esa", "cliente": {...} }`: el mail ya tiene cuenta;
+  la pantalla usa esa (nunca hay dos cuentas con el mismo mail).
+
+`sin_activar` (29/11) viene también en cada cliente de `GET /api/clientes` y en la ficha: `true` para una
+cuenta que cargó la veterinaria y el dueño todavía no activó.
 
 ### GET /api/clientes/{id}
 
