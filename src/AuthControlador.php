@@ -114,6 +114,27 @@ class AuthControlador
         // 2. ¿El email ya tiene cuenta?
         $usuarios = new UsuarioRepositorio(Database::conectar());
 
+        // Una cuenta que cargó la veterinaria en una urgencia (DECISIONES.md, sección 2): se activa si el
+        // teléfono es el mismo que dio el dueño en la veterinaria, con el código que llega a ese teléfono.
+        // Con otro teléfono no se activa, y no se dice nada más de la cuenta.
+        $sinActivar = $usuarios->clienteSinActivar($limpios['email']);
+        if ($sinActivar !== null) {
+            if ($sinActivar['telefono'] !== $limpios['telefono']) {
+                Response::json(['error' => 'Ese mail ya está registrado en la veterinaria: consultá con ellos'], 409);
+                return;
+            }
+            $id = self::crearConCodigo(
+                $limpios['telefono'],
+                Request::json()['codigo'] ?? null,
+                fn () => $usuarios->activarCliente($sinActivar['id'], $limpios['nombre'], self::hashear($limpios['password']))
+            );
+            if ($id === null) {
+                return;
+            }
+            Response::json(Sesion::iniciar($usuarios->buscarPorId($id)) + ['activada' => true], 201);
+            return;
+        }
+
         if ($usuarios->buscarPorEmail($limpios['email']) !== null) {
             Response::json(['error' => self::ERROR_EMAIL_REPETIDO], 409);
             return;

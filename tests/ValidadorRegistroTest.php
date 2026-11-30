@@ -267,4 +267,15 @@ final class ValidadorRegistroTest extends TestCase
         [, $errores] = ValidadorRegistro::cambioDeContrasena(['actual' => 'misma-1234', 'nueva' => 'misma-1234', 'repetir' => 'misma-1234']);
         $this->assertSame('La contraseña nueva tiene que ser distinta de la actual', $errores['nueva']);
     }
+
+    // El dueño que carga la veterinaria en una urgencia: nombre, email y teléfono, sin contraseña.
+    public function testElClienteSinActivarNoLlevaContrasena(): void
+    {
+        [$limpios, $errores] = ValidadorRegistro::clienteSinActivar(['nombre' => ' Juan Pérez ', 'email' => 'JUAN@Mail.com', 'telefono' => '11 3901-0486']);
+        $this->assertSame([], $errores);
+        $this->assertSame(['nombre' => 'Juan Pérez', 'email' => 'juan@mail.com', 'telefono' => '1139010486'], $limpios);
+
+        [, $errores] = ValidadorRegistro::clienteSinActivar(['nombre' => '', 'email' => 'no', 'telefono' => '12']);
+        $this->assertSame(['nombre', 'email', 'telefono'], array_keys($errores));
+    }
 }

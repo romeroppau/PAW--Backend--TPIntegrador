@@ -106,6 +106,12 @@ $router->get(
     [ClientesControlador::class, 'listar']
 );
 
+// Un cliente sin activar, en una urgencia (veterinaria; DECISIONES.md, sección 2).
+$router->post(
+    '/api/clientes',
+    [ClientesControlador::class, 'crear']
+);
+
 $router->get(
     '/api/clientes/{id}',
     [ClientesControlador::class, 'ver']
