@@ -80,6 +80,24 @@ class ResenaRepositorio
         ];
     }
 
+    // Una reseña del autor en el mes calendario $mesYm ('AAAA-MM'), o null si todavía no escribió ese mes.
+    public function delMes(int $autorId, string $mesYm): ?array
+    {
+        $desde = $mesYm . '-01 00:00:00';
+        $hasta = (new DateTimeImmutable($mesYm . '-01'))->modify('+1 month')->format('Y-m-d 00:00:00');
+        $consulta = $this->db->prepare(
+            "SELECT id, DATE_FORMAT(creada_en, '%Y-%m-%d %H:%i:%s') AS fecha
+             FROM resena
+             WHERE autor_id = ? AND creada_en >= ? AND creada_en < ?
+             ORDER BY creada_en DESC, id DESC
+             LIMIT 1"
+        );
+        $consulta->execute([$autorId, $desde, $hasta]);
+        $fila = $consulta->fetch();
+
+        return $fila === false ? null : ['id' => (int) $fila['id'], 'fecha' => $fila['fecha']];
+    }
+
     public function crear(int $autorId, int $estrellas, string $texto, string $ahora): int
     {
         $this->db->prepare('INSERT INTO resena (autor_id, estrellas, texto, creada_en) VALUES (?, ?, ?, ?)')

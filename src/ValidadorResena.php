@@ -37,6 +37,14 @@ class ValidadorResena
         return [$limpios, $errores];
     }
 
+    // Límite mensual: si el usuario ya publicó una reseña en el mes calendario actual, devuelve el mensaje de 409.
+    public static function yaEscribioEsteMes(?array $resenaDelMes): ?string
+    {
+        return $resenaDelMes === null
+            ? null
+            : 'Ya dejaste tu reseña de este mes. Si querés cambiarla, borrala y escribí otra';
+    }
+
     private static function texto(array $datos, string $campo, string $vacio, array &$limpios, array &$errores): void
     {
         $texto = is_string($datos[$campo] ?? null) ? trim($datos[$campo]) : '';

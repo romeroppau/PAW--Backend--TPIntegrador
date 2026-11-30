@@ -35,15 +35,21 @@ class ResenaControlador
         // Sin sesión también se ve; con sesión se marcan las propias.
         $usuario = Auth::usuarioActual();
         $resenas = self::repositorio();
-        [$datos, $hayMas] = $resenas->listar($orden, $estrellas, $minimo, (int) $pagina, self::POR_PAGINA, $usuario === null ? null : (int) $usuario['id']);
+        $usuarioId = $usuario === null ? null : (int) $usuario['id'];
+        [$datos, $hayMas] = $resenas->listar($orden, $estrellas, $minimo, (int) $pagina, self::POR_PAGINA, $usuarioId);
 
-        Response::json([
+        $respuesta = [
             'resumen' => $resenas->resumen(),
             'datos' => $datos,
             'pagina' => (int) $pagina,
             'por_pagina' => self::POR_PAGINA,
             'hay_mas' => $hayMas,
-        ], 200);
+        ];
+        if ($usuario !== null && in_array($usuario['rol'] ?? '', self::AUTORES, true)) {
+            $respuesta['mia_del_mes'] = $resenas->delMes((int) $usuario['id'], (new DateTimeImmutable())->format('Y-m'));
+        }
+
+        Response::json($respuesta, 200);
     }
 
     // POST /api/resenas   { "estrellas": 5, "texto": "..." }
@@ -59,7 +65,14 @@ class ResenaControlador
         }
 
         $resenas = self::repositorio();
-        $ahora = (new DateTimeImmutable())->format('Y-m-d H:i:s');
+        $ahoraDt = new DateTimeImmutable();
+        $errorMes = ValidadorResena::yaEscribioEsteMes($resenas->delMes((int) $sesion['id'], $ahoraDt->format('Y-m')));
+        if ($errorMes !== null) {
+            Response::error($errorMes, 409);
+            return;
+        }
+
+        $ahora = $ahoraDt->format('Y-m-d H:i:s');
         $id = $resenas->crear((int) $sesion['id'], $limpios['estrellas'], $limpios['texto'], $ahora);
         $resena = $resenas->buscar($id, (int) $sesion['id']);
 
