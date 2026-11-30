@@ -60,6 +60,65 @@ class CatalogoConfiguracion
             'tipo' => 'ENTERO', 'defecto' => 15000, 'minimo' => 0, 'maximo' => 1000000, 'unidad' => 'pesos',
             'usa' => 'Pacientes',
         ],
+        // Cuánto ocupa en la agenda cada motivo del turno (DECISIONES.md, sección 1). Un turno con varios
+        // motivos dura la suma, y dos turnos no se superponen. Lo usa Pacientes: un cambio vale para los
+        // turnos nuevos.
+        'duracion_consulta' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: consulta general',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 20, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_chequeo_adopcion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: chequeo de adopción',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 20, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_control' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: control o seguimiento',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 20, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_vacunacion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: vacunación',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 15, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_desparasitacion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: desparasitación',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 15, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_castracion' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: castración',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 60, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_cirugia' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: cirugía',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 90, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        'duracion_urgencia' => [
+            'grupo' => 'TURNOS', 'nombre' => 'Duración: urgencia',
+            'ayuda' => 'Cuántos minutos ocupa en la agenda. Un turno con varios motivos dura la suma; un cambio vale para los turnos nuevos.',
+            'tipo' => 'ENTERO', 'defecto' => 30, 'minimo' => 5, 'maximo' => 240, 'unidad' => 'minutos',
+            'usa' => 'Pacientes',
+        ],
+        // Hasta cuántas horas antes del turno lo puede cancelar el cliente desde su panel (DECISIONES.md,
+        // sección 1). Más tarde, avisa por WhatsApp y lo cancela la veterinaria.
+        'horas_cancelar_turno' => [
+            'grupo' => 'TURNOS', 'nombre' => 'El cliente cancela hasta',
+            'ayuda' => 'Con cuántas horas de anticipación como mínimo el cliente puede cancelar su turno desde su panel. Más tarde, tiene que avisar por WhatsApp.',
+            'tipo' => 'ENTERO', 'defecto' => 3, 'minimo' => 0, 'maximo' => 72, 'unidad' => 'horas antes',
+            'usa' => 'Pacientes',
+        ],
         'dias_aviso_vacuna' => [
             'grupo' => 'AVISOS', 'nombre' => 'Aviso de vacuna próxima',
             'ayuda' => 'Con cuántos días de anticipación se le avisa al cliente que a su mascota le toca una vacuna.',

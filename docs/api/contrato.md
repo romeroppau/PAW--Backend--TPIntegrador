@@ -452,6 +452,15 @@ Los parámetros que la veterinaria cambia desde su panel (pantalla `panel/config
 | `hora_apertura_2` | HORA, opcional | vacío | 00:00 a 23:58, desde el cierre del primero | Pacientes (turnos): segundo horario, desde (horario cortado) |
 | `hora_cierre_2` | HORA, opcional | vacío | 00:01 a 23:59, después de su apertura | Pacientes (turnos): segundo horario, hasta |
 | `precio_consulta` | ENTERO | 15000 | 0 a 1.000.000 pesos | Pacientes (precio de cada turno al sacarse; la franja promocionada le aplica su descuento) |
+| `duracion_consulta` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una consulta general; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_chequeo_adopcion` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda un chequeo de adopción; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_control` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda un control; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_vacunacion` | ENTERO | 15 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una vacunación; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_desparasitacion` | ENTERO | 15 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una desparasitación; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_castracion` | ENTERO | 60 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una castración; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_cirugia` | ENTERO | 90 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una cirugía; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_urgencia` | ENTERO | 30 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una urgencia; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `horas_cancelar_turno` | ENTERO | 3 | 0 a 72 horas antes | Pacientes (hasta cuántas horas antes del turno lo cancela el cliente desde su panel) |
 | `dias_aviso_vacuna` | ENTERO | 7 | 1 a 30 días | Reportes (motor) |
 | `dias_control_adopcion_1` | ENTERO | 30 | 7 a 180 días | Reportes (motor) |
 | `dias_control_adopcion_2` | ENTERO | 90 | 14 a 365 días, después del primero | Reportes (motor) |
