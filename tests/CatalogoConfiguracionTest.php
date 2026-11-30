@@ -320,4 +320,27 @@ final class CatalogoConfiguracionTest extends TestCase
         [, $errores] = CatalogoConfiguracion::validar(['duracion_vacunacion' => 4, 'duracion_cirugia' => 241, 'horas_cancelar_turno' => 73], []);
         $this->assertSame(['duracion_vacunacion', 'duracion_cirugia', 'horas_cancelar_turno'], array_keys($errores));
     }
+
+    // Los días que se atiende: por defecto de lunes a sábado; se guarda "1,2,3" (1 = lunes … 7 = domingo).
+    public function testLosDiasDeAtencion(): void
+    {
+        $valores = array_column(CatalogoConfiguracion::listar([]), 'valor', 'clave');
+        $this->assertSame('1,2,3,4,5,6', $valores['dias_atencion']);
+
+        [$limpios, $errores] = CatalogoConfiguracion::validar(['dias_atencion' => [5, 1, 3, 3]], []);
+        $this->assertSame([], $errores);
+        $this->assertSame(['dias_atencion' => '1,3,5'], $limpios);
+
+        [$limpios] = CatalogoConfiguracion::validar(['dias_atencion' => '1,2,3,4,5,6,7'], []);
+        $this->assertSame('1,2,3,4,5,6,7', $limpios['dias_atencion']);
+
+        foreach ([[], '', [0], [8], ['lunes'], 3] as $malo) {
+            [, $errores] = CatalogoConfiguracion::validar(['dias_atencion' => $malo], []);
+            $this->assertSame(['dias_atencion' => 'Elegí al menos un día de la semana'], $errores, json_encode($malo));
+        }
+
+        // Lo guardado se lee igual.
+        $lista = CatalogoConfiguracion::listar(['dias_atencion' => ['valor' => '1,2,3,4,5', 'actualizado_en' => '2026-11-30 10:00:00', 'actualizado_por' => 'Vet']]);
+        $this->assertSame('1,2,3,4,5', array_column($lista, 'valor', 'clave')['dias_atencion']);
+    }
 }

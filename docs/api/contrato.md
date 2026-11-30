@@ -452,6 +452,7 @@ Los parámetros que la veterinaria cambia desde su panel (pantalla `panel/config
 | `hora_apertura_2` | HORA, opcional | vacío | 00:00 a 23:58, desde el cierre del primero | Pacientes (turnos): segundo horario, desde (horario cortado) |
 | `hora_cierre_2` | HORA, opcional | vacío | 00:01 a 23:59, después de su apertura | Pacientes (turnos): segundo horario, hasta |
 | `precio_consulta` | ENTERO | 15000 | 0 a 1.000.000 pesos | Pacientes (precio de cada turno al sacarse; la franja promocionada le aplica su descuento) |
+| `dias_atencion` | DIAS | 1,2,3,4,5,6 | al menos un día (1 = lunes … 7 = domingo); se manda `"1,3,5"` o `[1, 3, 5]` y se devuelve `"1,3,5"` | Pacientes (los otros días no se dan turnos: ni la agenda ni el cliente) |
 | `duracion_consulta` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una consulta general; un turno con varios motivos dura la suma y no se superpone con otro) |
 | `duracion_chequeo_adopcion` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda un chequeo de adopción; un turno con varios motivos dura la suma y no se superpone con otro) |
 | `duracion_control` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda un control; un turno con varios motivos dura la suma y no se superpone con otro) |
