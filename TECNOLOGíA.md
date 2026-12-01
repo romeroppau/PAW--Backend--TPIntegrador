@@ -124,8 +124,8 @@ Son servicios de otras empresas a los que el backend se conecta. No los programa
 
 ### WhatsApp (API de WhatsApp Business)
 
-**Qué es:** el servicio que permite que el sistema mande mensajes de WhatsApp automáticamente, sin que una persona los escriba. El módulo Backend lo usa para enviar recordatorios de vacunas, avisos de recompra, promociones y los controles de adopción.
+**Qué es:** el servicio que permite que el sistema mande mensajes de WhatsApp automáticamente, sin que una persona los escriba. El módulo Backend lo usa para enviar los recordatorios de vacunas, los controles de adopción, los avisos de turnos, de compras de la tienda y de adopciones, y el código para verificar el teléfono al registrarse. No manda avisos de recompra ni promociones: el motor no los hace (DECISIONES.md, sección 7).
 
 **Por qué lo elegimos:**
-- La veterinaria ya coordina los turnos con sus clientes por WhatsApp, así que los avisos les llegan por el mismo canal que ya usan todos los días.
+- Los clientes ya usan WhatsApp todos los días para hablar con la veterinaria, así que los avisos les llegan por el mismo canal.
 - Un mensaje de WhatsApp se lee mucho más que un correo electrónico.
