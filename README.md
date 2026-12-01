@@ -159,3 +159,17 @@ Cada entrega tiene su tag en los siete repositorios (`entrega-1` … `entrega-5`
 ---
 
 **Grupo La 25** · HuellaVet — Gestión Integral de Veterinaria · Programación en Ambiente Web · Universidad Nacional de Luján, 2026
+
+## Uso de inteligencia artificial
+
+Usamos **Claude Code** (de Anthropic), con el modelo **Claude Opus 5.5**, como asistente de programación.
+
+**Para qué la usamos:** para escribir y revisar código, pruebas (PHPUnit, la integración del Gateway y Playwright) y documentación (contratos de la API, README y DECISIONES.md).
+
+**Qué decidimos nosotros:** qué hace el sistema y cómo tiene que funcionar. Las reglas quedaron escritas en [DECISIONES.md](https://github.com/romeroppau/PAW--ApiGateway--TPIntegrador/blob/main/DECISIONES.md).
+
+**Cómo lo revisamos:** nada entró a `dev` sin las pruebas unitarias, la integración completa del Gateway y las pruebas de Playwright en verde en GitHub Actions. Además, probamos las pantallas a mano antes de mergear.
+
+**Cómo se ve en el historial:** cada commit hecho con ayuda de la IA termina con la línea `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Para listarlos: `git log --grep="Co-Authored-By: Claude"`.
+
+**En este repo** la usamos desde el 18/11/2026, en Configuración (tienda, horario, turnos y vacunas), Mis datos y Clientes, las notificaciones, las reseñas, la validación de rescatistas, el dueño sin cuenta de las urgencias, y el DER y el UML.
