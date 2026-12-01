@@ -36,7 +36,7 @@ Este repositorio guarda la documentación general del proyecto (la de todos los 
 | [Contrato de notificaciones](./docs/api/contrato-notificaciones.md) | Cómo los módulos dejan avisos y cómo se mandan por WhatsApp |
 | [Contrato de reseñas](./docs/api/contrato-resenas.md) | Las reseñas de la portada |
 | [Tecnología](./TECNOLOGíA.md) | Qué usamos y por qué |
-| [Huellitas](./HUELLITAS.md) | El diseño del programa de puntos (no llegó a implementarse: ver [Próximas funcionalidades](./proximas-funcionalidades.md)) |
+| [Huellitas](./huellitas.md) | El diseño del programa de puntos (no llegó a implementarse) |
 | [Propuesta](./docs/propuesta/) | La propuesta original del trabajo |
 
 Los demás módulos tienen su propio contrato en su repositorio (ver [Repositorios](#repositorios)).
