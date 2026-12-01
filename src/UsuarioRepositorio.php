@@ -58,6 +58,40 @@ class UsuarioRepositorio
     }
 
     // El rescatista siempre empieza en PENDIENTE.
+    // Un cliente que carga la veterinaria en una urgencia (DECISIONES.md, sección 2): sin contraseña (vacía:
+    // ninguna contraseña coincide, así que con esta cuenta no se puede iniciar sesión) hasta que se registra
+    // con el mismo mail y el mismo teléfono.
+    public function insertarClienteSinActivar(string $nombre, string $email, string $telefono): int
+    {
+        $this->db->prepare("INSERT INTO usuario (nombre, email, password_hash, telefono, rol) VALUES (?, ?, '', ?, 'CLIENTE')")
+            ->execute([$nombre, $email, $telefono]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    // El cliente sin activar con ese mail: ['id', 'telefono'], o null si no hay (o ya está activado).
+    public function clienteSinActivar(string $email): ?array
+    {
+        $consulta = $this->db->prepare("SELECT id, telefono FROM usuario WHERE email = ? AND rol = 'CLIENTE' AND password_hash = ''");
+        $consulta->execute([$email]);
+        $fila = $consulta->fetch();
+
+        return $fila === false ? null : ['id' => (int) $fila['id'], 'telefono' => (string) $fila['telefono']];
+    }
+
+    // Activa la cuenta sin activar: el nombre que eligió el cliente y su contraseña. Devuelve el id, o
+    // lanza una excepción si ya no estaba sin activar (dos registros a la vez).
+    public function activarCliente(int $id, string $nombre, string $passwordHash): int
+    {
+        $consulta = $this->db->prepare("UPDATE usuario SET nombre = ?, password_hash = ? WHERE id = ? AND password_hash = ''");
+        $consulta->execute([$nombre, $passwordHash, $id]);
+        if ($consulta->rowCount() !== 1) {
+            throw new RuntimeException("La cuenta $id ya estaba activada");
+        }
+
+        return $id;
+    }
+
     public function insertarRescatista(
         string $nombre,
         string $email,
@@ -245,7 +279,7 @@ class UsuarioRepositorio
     public function cuenta(int $id): ?array
     {
         $consulta = $this->db->prepare(
-            'SELECT id, nombre, email, telefono, rol, organizacion FROM usuario WHERE id = ?'
+            "SELECT id, nombre, email, telefono, rol, organizacion, password_hash = '' AS sin_activar FROM usuario WHERE id = ?"
         );
         $consulta->execute([$id]);
         $fila = $consulta->fetch();
@@ -282,7 +316,7 @@ class UsuarioRepositorio
     // coinciden por nombre, email o teléfono (cualquier parte). Devuelve [clientes, hayMas].
     public function listarClientes(string $buscar, int $pagina, int $porPagina): array
     {
-        $sql = "SELECT id, nombre, email, telefono, rol, organizacion FROM usuario WHERE rol = 'CLIENTE'";
+        $sql = "SELECT id, nombre, email, telefono, rol, organizacion, password_hash = '' AS sin_activar FROM usuario WHERE rol = 'CLIENTE'";
         $valores = [];
 
         if ($buscar !== '') {
@@ -310,6 +344,8 @@ class UsuarioRepositorio
             'telefono' => $fila['telefono'] === null || $fila['telefono'] === '' ? null : $fila['telefono'],
             'rol' => $fila['rol'],
             'organizacion' => $fila['rol'] === 'RESCATISTA' ? $fila['organizacion'] : null,
+            // La cargó la veterinaria en una urgencia y el cliente todavía no se registró (DECISIONES.md, 2).
+            'sin_activar' => (bool) ($fila['sin_activar'] ?? false),
         ];
     }
 

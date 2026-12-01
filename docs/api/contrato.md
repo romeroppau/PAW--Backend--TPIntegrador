@@ -27,6 +27,7 @@ Las reglas generales que valen para todos los modulos (formato JSON,formato de e
 | `PUT /api/cuenta/contrasena` | Con sesión | Cambiar la contraseña, con la actual |
 | `GET /api/clientes` | Veterinario | Lista de clientes, con buscador, de a 20 (Entrega 5) |
 | `GET /api/clientes/{id}` | Veterinario | Ficha de un cliente (o de un rescatista, dueño de mascotas) |
+| `POST /api/clientes` | Veterinario | Cargar al dueño sin cuenta de una urgencia: queda sin activar (29/11) |
 
 El veterinario no tiene endpoint de registro: se crea con el script `scripts/crear_veterinario.php`.
 
@@ -141,6 +142,15 @@ Crea una cuenta con rol `CLIENTE` y deja la sesión iniciada.
   ```json
   { "error": "Ya existe una cuenta con ese email" }
   ```
+
+**Activar una cuenta sin activar (29/11; DECISIONES.md del Gateway, sección 2).** Si el email es el de un
+cliente que cargó la veterinaria en una urgencia (`POST /api/clientes`), el mismo pedido la **activa** en vez
+de crear otra:
+- El `telefono` tiene que ser **el mismo** que cargó la veterinaria. Si no, `409 { "error": "Ese mail ya está
+  registrado en la veterinaria: consultá con ellos" }`, sin ningún otro dato de la cuenta.
+- El `codigo` se revisa igual que en el registro de siempre (los mismos `400` en `campos.codigo`).
+- Con el código correcto, la cuenta queda con el `nombre` y la contraseña que eligió, con sus mascotas,
+  historial y facturas. Responde `201` con la sesión iniciada, como un registro, y además `"activada": true`.
 
 ---
 
@@ -437,6 +447,25 @@ Los usuarios con rol `CLIENTE`, por nombre, **de a 20**.
   "pagina": 1, "por_pagina": 20, "hay_mas": false }
 ```
 
+### POST /api/clientes
+
+**(29/11)** La veterinaria carga al dueño de una urgencia que no tiene cuenta: solo `nombre`, `email` y
+`telefono` (con las mismas reglas del registro), sin contraseña.
+
+```json
+{ "nombre": "Juan Pérez", "email": "juan@ejemplo.com", "telefono": "2323 555555" }
+```
+
+- `201`: la cuenta (forma de una cuenta), con `"sin_activar": true`. Se guarda con la contraseña vacía, que
+  ninguna contraseña iguala: **no puede iniciar sesión** hasta que el cliente la activa registrándose con ese
+  mismo mail y ese mismo teléfono (ver `POST /api/auth/registro/cliente`). No hace falta migración.
+- `400 { "error": "Datos inválidos", "campos": {...} }`: algún campo falta o es inválido.
+- `409 { "error": "Ya hay una cuenta con ese mail: se usa esa", "cliente": {...} }`: el mail ya tiene cuenta;
+  la pantalla usa esa (nunca hay dos cuentas con el mismo mail).
+
+`sin_activar` (29/11) viene también en cada cliente de `GET /api/clientes` y en la ficha: `true` para una
+cuenta que cargó la veterinaria y el dueño todavía no activó.
+
 ### GET /api/clientes/{id}
 
 La ficha (forma de una cuenta) de un **cliente o un rescatista** (los rescatistas también tienen mascotas a cargo). `404 { "error": "Cliente no encontrado" }` si no existe o es una veterinaria. Las mascotas del cliente no vienen acá (son de Pacientes): la pantalla las pide a `GET /api/pacientes/mascotas`.
@@ -452,6 +481,16 @@ Los parámetros que la veterinaria cambia desde su panel (pantalla `panel/config
 | `hora_apertura_2` | HORA, opcional | vacío | 00:00 a 23:58, desde el cierre del primero | Pacientes (turnos): segundo horario, desde (horario cortado) |
 | `hora_cierre_2` | HORA, opcional | vacío | 00:01 a 23:59, después de su apertura | Pacientes (turnos): segundo horario, hasta |
 | `precio_consulta` | ENTERO | 15000 | 0 a 1.000.000 pesos | Pacientes (precio de cada turno al sacarse; la franja promocionada le aplica su descuento) |
+| `dias_atencion` | DIAS | 1,2,3,4,5,6 | al menos un día (1 = lunes … 7 = domingo); se manda `"1,3,5"` o `[1, 3, 5]` y se devuelve `"1,3,5"` | Pacientes (los otros días no se dan turnos: ni la agenda ni el cliente) |
+| `duracion_consulta` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una consulta general; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_chequeo_adopcion` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda un chequeo de adopción; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_control` | ENTERO | 20 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda un control; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_vacunacion` | ENTERO | 15 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una vacunación; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_desparasitacion` | ENTERO | 15 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una desparasitación; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_castracion` | ENTERO | 60 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una castración; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_cirugia` | ENTERO | 90 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una cirugía; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `duracion_urgencia` | ENTERO | 30 | 5 a 240 minutos | Pacientes (cuánto ocupa en la agenda una urgencia; un turno con varios motivos dura la suma y no se superpone con otro) |
+| `horas_cancelar_turno` | ENTERO | 3 | 0 a 72 horas antes | Pacientes (hasta cuántas horas antes del turno lo cancela el cliente desde su panel) |
 | `dias_aviso_vacuna` | ENTERO | 7 | 1 a 30 días | Reportes (motor) |
 | `dias_control_adopcion_1` | ENTERO | 30 | 7 a 180 días | Reportes (motor) |
 | `dias_control_adopcion_2` | ENTERO | 90 | 14 a 365 días, después del primero | Reportes (motor) |

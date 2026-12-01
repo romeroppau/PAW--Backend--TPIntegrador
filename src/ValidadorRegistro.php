@@ -21,6 +21,19 @@ class ValidadorRegistro
         return [$limpios, $errores];
     }
 
+    // El dueño que carga la veterinaria en una urgencia (DECISIONES.md, sección 2): nombre, email y teléfono,
+    // con las mismas reglas del registro, sin contraseña. Devuelve [datos limpios, errores].
+    public static function clienteSinActivar(array $datos): array
+    {
+        $limpios = [];
+        $errores = [];
+
+        self::validarComunes($datos + ['password' => str_repeat('x', 8)], $limpios, $errores);
+        unset($limpios['password']);
+
+        return [$limpios, $errores];
+    }
+
     // Igual que el cliente, más la organización (opcional).
     public static function rescatista(array $datos): array
     {

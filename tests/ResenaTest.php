@@ -48,4 +48,13 @@ class ResenaTest extends TestCase
         $this->assertSame('Lucía', ResenaRepositorio::nombrePublico('Lucía'));
         $this->assertSame('Cliente P.', ResenaRepositorio::nombrePublico('Cliente de Prueba'));
     }
+
+    public function testYaEscribioEsteMes(): void
+    {
+        $this->assertNull(ValidadorResena::yaEscribioEsteMes(null));
+        $this->assertSame(
+            'Ya dejaste tu reseña de este mes. Si querés cambiarla, borrala y escribí otra',
+            ValidadorResena::yaEscribioEsteMes(['id' => 105, 'fecha' => '2026-11-30 12:00:00'])
+        );
+    }
 }
